@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Practica 3B - WebSockets</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #2c3e50; color: white; padding-top: 50px; }
+        .caja { background: #34495e; padding: 30px; border-radius: 15px; display: inline-block; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        button { padding: 15px 30px; font-size: 18px; background-color: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        button:active { background-color: #c0392b; transform: scale(0.95); }
+        .estado { font-size: 20px; font-weight: bold; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <h1>⚡ ESP32 WebSockets</h1>
+        <div class="estado">Estado: <span id="estadoWS" style="color: #f1c40f;">Conectando...</span></div>
+        
+        <button onclick="enviarMensaje()">Saludar al ESP32</button>
+        
+        <h3 style="margin-top: 30px;">Respuesta del ESP32:</h3>
+        <p id="respuesta" style="font-size: 24px; color: #2ecc71;">-</p>
+    </div>
+
+    <script>
+        // La dirección ws:// es para WebSockets (en vez de http://)
+        var gateway = `ws://${window.location.hostname}/ws`;
+        var websocket;
+        
+        function initWebSocket() {
+            websocket = new WebSocket(gateway);
+            websocket.onopen = () => document.getElementById("estadoWS").innerHTML = "<span style='color: #2ecc71;'>CONECTADO</span>";
+            websocket.onclose = () => document.getElementById("estadoWS").innerHTML = "<span style='color: #e74c3c;'>DESCONECTADO</span>";
+            // Cuando el ESP32 nos manda texto, lo ponemos en la pantalla
+            websocket.onmessage = (event) => document.getElementById("respuesta").innerText = event.data;
+        }
+        
+        function enviarMensaje() {
+            websocket.send("¡Hola ESP32! Boton pulsado en el navegador.");
+        }
+
+        window.onload = initWebSocket;
+    </script>
+</body>
+</html>
